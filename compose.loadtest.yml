@@ -1,0 +1,15 @@
+# Override de recursos para o estudo de escalabilidade (CE-2, §9, §12.4):
+# limita a CPU de cada réplica do chat para que uma única réplica sature
+# sob a carga do teste — sem isso, 100 usuários numa máquina moderna não
+# saturariam nem uma réplica, e a comparação com 1/2/3 réplicas não
+# mostraria diferença (AD-09).
+#
+# Uso: docker compose -f docker-compose.yml -f compose.loadtest.yml up -d
+
+services:
+  chat-1:
+    cpus: "0.5"
+  chat-2:
+    cpus: "0.5"
+  chat-3:
+    cpus: "0.5"

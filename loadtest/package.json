@@ -1,0 +1,16 @@
+{
+  "name": "loadtest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gerador de carga próprio (docs/architecture.md AD-12, §4.4, §12.4). Fora do caminho de produção.",
+  "scripts": {
+    "seed": "node src/seed.js",
+    "run": "node src/run.js",
+    "report": "node src/report.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "socket.io-client": "^4.8.4"
+  }
+}

@@ -1,0 +1,337 @@
+name: chat-distribuido
+
+# Sistema completo (exceto frontend): dados, auth-service (2 réplicas),
+# chat-service (3 réplicas, REST + WebSocket multi-instância via Redis,
+# AD-07) e o gateway Nginx. A partir desta fase o gateway é a ÚNICA
+# porta exposta ao host (§11, AD-08) — nenhum serviço de aplicação
+# publica porta própria; tudo se fala pela rede interna do Compose.
+
+networks:
+  default:
+    name: chat-net
+
+volumes:
+  postgres-data:
+  mongo-1-data:
+  mongo-2-data:
+  mongo-3-data:
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chat_auth}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-troque-esta-senha}
+      POSTGRES_DB: ${POSTGRES_DB:-chat_auth}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chat_auth} -d ${POSTGRES_DB:-chat_auth}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # --- auth-service: 2 réplicas stateless atrás do gateway (AD-02, AD-04, §4.1).
+  auth-1:
+    build: ./auth-service
+    container_name: auth-1
+    hostname: auth-1
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/auth/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  auth-2:
+    build: ./auth-service
+    container_name: auth-2
+    hostname: auth-2
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/auth/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # --- MongoDB replica set rs0 (AD-11) ---------------------------------
+  # Cada nó sobe sozinho (sem rs0 ainda formado) e só fica "healthy" quando
+  # o replica set está inicializado E tem um primário eleito — ver o
+  # healthcheck abaixo. O mongo-init (one-shot) é quem chama rs.initiate();
+  # antes disso nenhum nó tem primário, então os três ficam "unhealthy" até
+  # o init rodar. Por isso mongo-init depende apenas de "service_started"
+  # (não "service_healthy") nos três nós: ele é a causa da eleição, não
+  # pode esperar o efeito.
+
+  mongo-1:
+    image: mongo:7
+    container_name: mongo-1
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongo-1-data:/data/db
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "
+          try {
+            const s = rs.status();
+            quit(s.myState === 1 || s.myState === 2 ? 0 : 1)
+          } catch (e) { quit(1) }
+        "
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  mongo-2:
+    image: mongo:7
+    container_name: mongo-2
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongo-2-data:/data/db
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "
+          try {
+            const s = rs.status();
+            quit(s.myState === 1 || s.myState === 2 ? 0 : 1)
+          } catch (e) { quit(1) }
+        "
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  mongo-3:
+    image: mongo:7
+    container_name: mongo-3
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongo-3-data:/data/db
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "
+          try {
+            const s = rs.status();
+            quit(s.myState === 1 || s.myState === 2 ? 0 : 1)
+          } catch (e) { quit(1) }
+        "
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  mongo-init:
+    image: mongo:7
+    container_name: mongo-init
+    restart: "no"
+    depends_on:
+      mongo-1:
+        condition: service_started
+      mongo-2:
+        condition: service_started
+      mongo-3:
+        condition: service_started
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        set -e
+        echo "Aguardando mongo-1 responder..."
+        until mongosh --host mongo-1 --quiet --eval "db.adminCommand('ping')" >/dev/null 2>&1; do
+          sleep 1
+        done
+
+        echo "Verificando se o replica set já foi inicializado..."
+        ALREADY=$$(mongosh --host mongo-1 --quiet --eval "try { rs.status().ok } catch (e) { 0 }")
+        if [ "$$ALREADY" = "1" ]; then
+          echo "rs0 já inicializado, nada a fazer."
+          exit 0
+        fi
+
+        echo "Executando rs.initiate()..."
+        mongosh --host mongo-1 --quiet --eval '
+          rs.initiate({
+            _id: "rs0",
+            members: [
+              { _id: 0, host: "mongo-1:27017" },
+              { _id: 1, host: "mongo-2:27017" },
+              { _id: 2, host: "mongo-3:27017" }
+            ]
+          })
+        '
+
+        echo "Aguardando eleição do primário..."
+        until [ "$$(mongosh --host mongo-1 --quiet --eval 'rs.status().myState' 2>/dev/null)" = "1" ] || \
+              [ "$$(mongosh --host mongo-2 --quiet --eval 'rs.status().myState' 2>/dev/null)" = "1" ] || \
+              [ "$$(mongosh --host mongo-3 --quiet --eval 'rs.status().myState' 2>/dev/null)" = "1" ]; do
+          sleep 1
+        done
+        echo "rs0 pronto, com primário eleito."
+
+  # --- chat-service: 3 réplicas, REST + WebSocket multi-instância ------
+  # (AD-02, AD-07, AD-11, §4.2). Depende de mongo-1 "healthy" (garante
+  # rs0 com primário eleito — ver nota acima) e das duas réplicas de
+  # auth e do Redis saudáveis. AUTH_INTERNAL_URLS tem failover entre as
+  # réplicas de auth; REDIS_URL alimenta o adaptador do Socket.IO.
+  chat-1:
+    build: ./chat-service
+    container_name: chat-1
+    hostname: chat-1
+    restart: unless-stopped
+    depends_on:
+      mongo-1:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      auth-1:
+        condition: service_healthy
+      auth-2:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      MONGO_URL: ${MONGO_URL}
+      REDIS_URL: ${REDIS_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+      AUTH_INTERNAL_URLS: ${AUTH_INTERNAL_URLS}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/chat/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  chat-2:
+    build: ./chat-service
+    container_name: chat-2
+    hostname: chat-2
+    restart: unless-stopped
+    depends_on:
+      mongo-1:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      auth-1:
+        condition: service_healthy
+      auth-2:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      MONGO_URL: ${MONGO_URL}
+      REDIS_URL: ${REDIS_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+      AUTH_INTERNAL_URLS: ${AUTH_INTERNAL_URLS}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/chat/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  chat-3:
+    build: ./chat-service
+    container_name: chat-3
+    hostname: chat-3
+    restart: unless-stopped
+    depends_on:
+      mongo-1:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      auth-1:
+        condition: service_healthy
+      auth-2:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      MONGO_URL: ${MONGO_URL}
+      REDIS_URL: ${REDIS_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+      AUTH_INTERNAL_URLS: ${AUTH_INTERNAL_URLS}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/chat/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # --- gateway: ponto único de entrada (§4.3, AD-08) --------------------
+  # Única porta publicada no host. Round-robin + proxy_next_upstream no
+  # REST, least_conn no WebSocket, /internal/* bloqueado, $upstream_addr
+  # no log de acesso (evidência de balanceamento, CE-1). Contexto de
+  # build é a raiz do repo (não ./gateway): o Dockerfile precisa
+  # enxergar frontend/ também, para buildar a SPA (AD-10) no mesmo
+  # multi-stage que gera a imagem do Nginx.
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: gateway
+    restart: unless-stopped
+    depends_on:
+      auth-1:
+        condition: service_healthy
+      auth-2:
+        condition: service_healthy
+      chat-1:
+        condition: service_healthy
+      chat-2:
+        condition: service_healthy
+      chat-3:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s

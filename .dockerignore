@@ -1,0 +1,13 @@
+# Contexto de build é a raiz do repo (gateway/Dockerfile precisa ver
+# frontend/). Isso mantém o contexto enviado ao daemon do Docker
+# pequeno e evita vazar .env para dentro de qualquer imagem.
+.git
+**/node_modules
+.env
+.env.example
+**/*.log
+**/dist
+**/coverage
+docs/
+e2e/
+loadtest/

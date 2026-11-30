@@ -1,0 +1,11 @@
+node_modules/
+.env
+dist/
+build/
+coverage/
+*.log
+.DS_Store
+# saídas do gerador de carga e do Playwright
+loadtest/results/
+e2e/test-results/
+e2e/playwright-report/
