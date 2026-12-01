@@ -1,0 +1,2 @@
+step,activeCount,durationMs,messagesSent,messagesOk,throughputPerSec,errorRate,ackP50,ackP95,ackP99,deliveryP50,deliveryP95,deliveryP99,cpuAvgPercent,cpuMaxPercent
+1,100,30000,6044,6044,201.47,0.0000,223.5,604.4,951.5,223.1,607.2,951.2,26.8,32.0

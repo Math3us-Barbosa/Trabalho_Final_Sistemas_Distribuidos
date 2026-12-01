@@ -4,7 +4,7 @@ import { authenticate } from '../middleware/authenticate.js';
 function serializeConversation(conversation) {
   // pairKey é um detalhe interno (desambiguação de privadas); não faz
   // parte do contrato exposto ao frontend (§7.1).
-  const { pairKey, ...rest } = conversation;
+  const { pairKey: _pairKey, ...rest } = conversation;
   return rest;
 }
 

@@ -5,7 +5,16 @@ build/
 coverage/
 *.log
 .DS_Store
-# saídas do gerador de carga e do Playwright
-loadtest/results/
+*:Zone.Identifier
+# Saída bruta do gerador de carga (efêmera, regenerável por `npm run run`):
+# CSVs/PNGs/JSON de cada execução individual ficam fora do versionamento.
+# loadtest/results/<estudo>/ (RESUMO.md + gráficos selecionados de um
+# estudo de caso) NÃO é ignorado — é a base do relatório, versionado.
+loadtest/results/run-*/
+loadtest/results/seed*.json
+
+# saídas do Playwright
 e2e/test-results/
 e2e/playwright-report/
+CLAUDE.md
+

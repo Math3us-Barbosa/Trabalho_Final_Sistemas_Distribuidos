@@ -7,7 +7,10 @@
   "scripts": {
     "seed": "node src/seed.js",
     "run": "node src/run.js",
-    "report": "node src/report.js"
+    "report": "node src/report.js",
+    "ce1": "node src/ce1.js",
+    "ce2": "node src/ce2.js",
+    "ce3": "node src/ce3.js"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",

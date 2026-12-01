@@ -51,3 +51,66 @@ Para o CE-2 (limite de CPU nas réplicas do chat), suba o sistema com o override
 ```bash
 docker compose -f docker-compose.yml -f compose.loadtest.yml up -d --build
 ```
+
+## Estudos de caso (CE-1, CE-2, CE-3) e `RESUMO.md`
+
+Cada estudo de caso tem sua própria pasta em `results/<estudo>/` (ex.:
+`results/ce1/`), **versionada** — diferente de `results/run-<timestamp>/`
+(saída bruta de uma execução solta, efêmera e ignorada pelo git). Ao final de
+cada estudo, copie [`../RESUMO-template.md`](../RESUMO-template.md) para
+`results/<estudo>/RESUMO.md` e preencha as 5 seções com dados reais:
+configuração usada, números principais, gráficos gerados, problemas
+encontrados e interpretação.
+
+Esses `RESUMO.md` (mais `docs/decisoes-implementacao.md`) são a base
+direta da seção de avaliação do relatório final — escreva pensando nisso.
+
+### CE-1 — Balanceamento (feito)
+
+```bash
+node src/ce1.js   # reproduzível: reusa o mesmo seed entre execuções,
+                   # valida a topologia (3 chat + 2 auth, sem limite de CPU)
+                   # antes de rodar, salva em results/ce1/<data>/
+                   # (generator-cpu.csv e container-cpu.csv também, via
+                   # src/sampleContainerCpu.js — processo à parte, de
+                   # propósito, para não distorcer o que está medindo)
+```
+
+Resultado de 3 execuções e a interpretação completa:
+[`results/ce1/RESUMO.md`](results/ce1/RESUMO.md).
+
+### CE-2 — Escalabilidade (feito)
+
+```bash
+docker compose -f docker-compose.yml -f compose.loadtest.yml up -d --build
+
+# ensaio rápido de calibração (só 1 réplica, poucos degraus) antes do teste completo
+node src/ce2.js --calibrate --steps 10,40,70,100 --step-ms 40000 \
+  --min-interval-ms 150 --max-interval-ms 350
+
+# teste completo: 1, 2 e 3 réplicas, mesmos degraus
+node src/ce2.js --steps 10,25,40,55,70,85,100 --step-ms 40000 --settle-ms 3000 \
+  --min-interval-ms 150 --max-interval-ms 350
+```
+
+Reproduzível: reusa `results/ce1/seed.json`, controla o número de réplicas do
+chat com `docker stop`/`docker start` (mesma técnica do CE-3), confirma o limite
+de CPU do `compose.loadtest.yml` antes de cada configuração, e ramp-a o número
+de usuários ativos em degraus. Resultado e interpretação completa (inclusive
+por que a cadência padrão do cenário-base não satura 0.5 CPU com só 100
+usuários): [`results/ce2/RESUMO.md`](results/ce2/RESUMO.md).
+
+### CE-3 — Resiliência (feito)
+
+```bash
+node src/ce3.js --rodada chat-kill           # docker stop chat-2 durante o regime
+node src/ce3.js --rodada mongo-primary-kill  # docker stop no primário do Mongo durante o regime
+node src/ce3.js --rodada auth-login-kill     # docker stop auth-1 durante o login em massa
+```
+
+Reproduzível: reusa `results/ce1/seed.json`, injeta a falha de verdade via
+`docker stop`/`docker start`, mede tempo de recuperação e confere
+perdas/duplicatas via REST contra o Mongo. Cada rodada salva em
+`results/ce3/<rodada>/<data>/`. Resultado das 3 rodadas e a interpretação
+completa (inclusive achados reais sobre `least_conn` e `proxy_next_upstream`):
+[`results/ce3/RESUMO.md`](results/ce3/RESUMO.md).

@@ -1,0 +1,10 @@
+{
+  "estudo": "CE-3 — Resiliência",
+  "rodada": "auth-login-kill",
+  "outDir": "results/ce3/auth-login-kill/2026-12-01T01-19-43-038Z",
+  "loginsOk": 96,
+  "loginsTotal": 100,
+  "mensagensPerdidas": null,
+  "mensagensDuplicadas": null,
+  "observacao": "Rodada sem envio de mensagens — não se aplica perda/duplicata de mensagem."
+}

@@ -1,0 +1,41 @@
+name: CI
+
+# Lint + testes unitários a cada push (docs/architecture.md §12.5). Integração,
+# E2E e carga precisam do Compose completo de pé e rodam sob demanda, não aqui
+# (CLAUDE.md > Testes de integração).
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint (ESLint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint
+
+  unit-tests:
+    name: Testes unitários (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [auth-service, chat-service]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+          cache-dependency-path: ${{ matrix.service }}/package-lock.json
+      - working-directory: ${{ matrix.service }}
+        run: npm ci
+      - working-directory: ${{ matrix.service }}
+        run: npm test

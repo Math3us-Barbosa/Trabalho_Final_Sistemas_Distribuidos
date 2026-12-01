@@ -87,6 +87,85 @@ export function renderBarChart({ title, labels, values, filePath, color = '#2563
   writeFileSync(filePath, canvas.toBuffer('image/png'));
 }
 
+/**
+ * Gráfico de linhas com múltiplas séries no mesmo plot (ex.: p95 ×
+ * carga, uma linha por número de réplicas) — é o que falta pra
+ * comparar curvas lado a lado; `renderBarChart` só desenha uma série.
+ * `series`: [{ name, values, color }], todas alinhadas com `xLabels`.
+ */
+export function renderLineChart({ title, xLabels, series, filePath, yLabel = '' }) {
+  const { canvas, ctx } = baseCanvas(title);
+  const allValues = series.flatMap((s) => s.values).filter((v) => v !== null && v !== undefined);
+  const maxValue = Math.max(1, ...allValues) * 1.15;
+  drawAxes(ctx, maxValue);
+
+  const stepX = xLabels.length > 1 ? PLOT_WIDTH / (xLabels.length - 1) : 0;
+
+  for (const s of series) {
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let started = false;
+    s.values.forEach((value, i) => {
+      if (value === null || value === undefined) return; // réplica já saturou/parou antes do fim da série
+      const x = MARGIN.left + i * stepX;
+      const y = MARGIN.top + PLOT_HEIGHT - (value / maxValue) * PLOT_HEIGHT;
+      if (!started) {
+        ctx.moveTo(x, y);
+        started = true;
+      } else {
+        ctx.lineTo(x, y);
+      }
+    });
+    ctx.stroke();
+
+    ctx.fillStyle = s.color;
+    s.values.forEach((value, i) => {
+      if (value === null || value === undefined) return;
+      const x = MARGIN.left + i * stepX;
+      const y = MARGIN.top + PLOT_HEIGHT - (value / maxValue) * PLOT_HEIGHT;
+      ctx.beginPath();
+      ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  ctx.fillStyle = '#6b7280';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  xLabels.forEach((label, i) => {
+    const x = MARGIN.left + i * stepX;
+    ctx.fillText(String(label), x, MARGIN.top + PLOT_HEIGHT + 20);
+  });
+
+  // legenda
+  let legendX = MARGIN.left;
+  const legendY = MARGIN.top - 16;
+  ctx.font = '12px sans-serif';
+  for (const s of series) {
+    ctx.fillStyle = s.color;
+    ctx.fillRect(legendX, legendY - 9, 12, 12);
+    ctx.fillStyle = '#1a1d23';
+    ctx.textAlign = 'left';
+    ctx.fillText(s.name, legendX + 16, legendY);
+    legendX += 16 + ctx.measureText(s.name).width + 24;
+  }
+
+  if (yLabel) {
+    ctx.save();
+    ctx.translate(16, MARGIN.top + PLOT_HEIGHT / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6b7280';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(yLabel, 0, 0);
+    ctx.restore();
+  }
+
+  ctx.textAlign = 'left';
+  writeFileSync(filePath, canvas.toBuffer('image/png'));
+}
+
 /** Histograma: divide `values` em `bucketCount` faixas entre min e max. */
 export function renderHistogram({ title, values, filePath, bucketCount = 12, color = '#2563eb', xLabel = '' }) {
   if (values.length === 0) {

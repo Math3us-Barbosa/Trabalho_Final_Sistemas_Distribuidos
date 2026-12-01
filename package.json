@@ -1,0 +1,17 @@
+{
+  "name": "trabalho-final-sd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lint do monorepo (docs/architecture.md). Cada serviço mantém seu próprio package.json e testes; este arquivo raiz só existe para o ESLint, que roda melhor sobre o repositório inteiro de uma vez.",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^17.14.0"
+  }
+}

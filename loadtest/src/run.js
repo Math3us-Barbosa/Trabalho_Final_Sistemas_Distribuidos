@@ -216,8 +216,34 @@ async function main() {
     }
   }
 
+  // CPU do próprio processo gerador durante o regime (não de containers —
+  // isso é o sampleContainerCpu.js, rodando à parte para não interferir
+  // neste event loop). process.cpuUsage() só lê contadores do SO, é
+  // rápido o bastante para não distorcer o que está medindo.
+  const generatorCpuCsv = createCsvWriter(`${outDir}/generator-cpu.csv`, ['elapsedMs', 'cpuPercent', 'userMs', 'systemMs']);
+  const regimeStartPerf = performance.now();
+  let lastCpuUsage = process.cpuUsage();
+  let lastSampleTime = regimeStartPerf;
+  const cpuSampleTimer = setInterval(() => {
+    const now = performance.now();
+    const usage = process.cpuUsage(lastCpuUsage);
+    const wallDeltaMs = now - lastSampleTime;
+    const cpuMs = (usage.user + usage.system) / 1000;
+    generatorCpuCsv.writeRow({
+      elapsedMs: (now - regimeStartPerf).toFixed(0),
+      cpuPercent: wallDeltaMs > 0 ? ((cpuMs / wallDeltaMs) * 100).toFixed(1) : '0.0',
+      userMs: (usage.user / 1000).toFixed(1),
+      systemMs: (usage.system / 1000).toFixed(1),
+    });
+    lastCpuUsage = process.cpuUsage();
+    lastSampleTime = now;
+  }, 3000);
+
   const regimeEndAt = performance.now() + config.regimeMs;
   await Promise.all([...connectedSockets.keys()].map((userId) => userLoop(userId, regimeEndAt)));
+
+  clearInterval(cpuSampleTimer);
+  await generatorCpuCsv.close();
 
   console.log(`[run] regime concluído. Aguardando ${config.gracePeriodMs}ms para entregas em trânsito...`);
   await delay(config.gracePeriodMs);

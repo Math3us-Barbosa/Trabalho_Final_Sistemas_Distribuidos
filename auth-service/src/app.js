@@ -21,7 +21,7 @@ export function createApp({ userRepository, jwtSecret, jwtExpiresIn = '24h', int
   // Error handler central: traduz os erros de domínio (src/errors.js)
   // para o status HTTP que cada um já carrega. Qualquer erro sem
   // statusCode é tratado como falha inesperada (500) e logado.
-  app.use((err, req, res, next) => {
+  app.use((err, req, res, _next) => {
     const statusCode = err.statusCode ?? 500;
     if (statusCode === 500) {
       console.error(err);

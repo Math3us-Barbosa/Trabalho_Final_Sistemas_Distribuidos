@@ -1,0 +1,11 @@
+{
+  "targetUrl": "http://localhost",
+  "seed": "results/ce1/seed.json",
+  "regimeMs": 180000,
+  "regimeStartedAt": "2026-12-01T00:46:19.779Z",
+  "usersSeeded": 100,
+  "loginsOk": 100,
+  "connectionsOk": 100,
+  "messagesSentOk": 5760,
+  "conversationsTouched": 70
+}

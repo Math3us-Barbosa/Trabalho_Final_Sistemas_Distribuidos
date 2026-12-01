@@ -1,0 +1,6 @@
+elapsedMs,event,detail
+946,regime:start,primário inicial: mongo-2
+20947,failure:injected,docker stop mongo-2 (primário)
+32537,election:completed,novoPrimario=mongo-1 elapsedMs=1210
+62770,failure:restored,docker start mongo-2 (healthy=true)
+94794,regime:end,

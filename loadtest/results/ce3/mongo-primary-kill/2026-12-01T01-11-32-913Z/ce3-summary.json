@@ -1,0 +1,12 @@
+{
+  "estudo": "CE-3 — Resiliência",
+  "rodada": "mongo-primary-kill",
+  "outDir": "results/ce3/mongo-primary-kill/2026-12-01T01-11-32-913Z",
+  "tempoRecuperacaoMs": 11590,
+  "tempoRecuperacaoDetalhe": "eleição: mongo-2 -> mongo-1 (total de failure:injected a election:completed em events.csv; dos quais ~1210ms foram a sondagem de rs.status() depois que \"docker stop\" retornou — o restante é o próprio \"docker stop mongo-2\" levando para parar o container de verdade, grace period de SIGTERM)",
+  "mensagensEsperadas": 2491,
+  "mensagensPersistidas": 2491,
+  "mensagensPerdidas": 0,
+  "mensagensDuplicadas": 0,
+  "_correcaoPosHoc": "tempoRecuperacaoMs original (1210) media só a sondagem pós-stop, não o tempo real do docker stop. Recalculado a partir de events.csv (failure:injected=20947ms, election:completed=32537ms) após corrigir o bug no script (ver docs/decisoes-implementacao.md)."
+}

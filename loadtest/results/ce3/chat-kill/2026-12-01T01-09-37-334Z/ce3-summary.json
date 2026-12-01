@@ -1,0 +1,11 @@
+{
+  "estudo": "CE-3 — Resiliência",
+  "rodada": "chat-kill",
+  "outDir": "results/ce3/chat-kill/2026-12-01T01-09-37-334Z",
+  "tempoRecuperacaoMs": 22405,
+  "tempoRecuperacaoDetalhe": "mediana de 33 reconexões (min=21574ms, max=23478ms)",
+  "mensagensEsperadas": 2614,
+  "mensagensPersistidas": 2614,
+  "mensagensPerdidas": 0,
+  "mensagensDuplicadas": 0
+}

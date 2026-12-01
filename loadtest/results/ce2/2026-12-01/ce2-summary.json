@@ -1,0 +1,39 @@
+{
+  "estudo": "CE-2 — Escalabilidade",
+  "pergunta": "Adicionar servidores aumenta a capacidade?",
+  "outDir": "results/ce2/2026-12-01",
+  "replicaCounts": [
+    1,
+    2,
+    3
+  ],
+  "steps": [
+    10,
+    25,
+    40,
+    55,
+    70,
+    85,
+    100
+  ],
+  "stepMs": 40000,
+  "minIntervalMs": 150,
+  "maxIntervalMs": 350,
+  "maxThroughputByReplicaCount": {
+    "1": 204.2,
+    "2": 348.18,
+    "3": 382.07
+  },
+  "deliveryP95AtHeaviestStep": {
+    "1": 1395.6,
+    "2": 238.9,
+    "3": 132.1
+  },
+  "heaviestStep": 100,
+  "latencyImprovesWithReplicas": true,
+  "throughputGrowsWithReplicas": true,
+  "curvasSeSeparam": true,
+  "cpuMaximaDoGerador": 63.2,
+  "geradorTemFolga": true,
+  "veredito": "PRONTO"
+}

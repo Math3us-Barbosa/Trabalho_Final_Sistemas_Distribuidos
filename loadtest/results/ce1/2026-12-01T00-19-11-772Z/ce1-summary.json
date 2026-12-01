@@ -1,0 +1,24 @@
+{
+  "estudo": "CE-1 — Balanceamento",
+  "pergunta": "A carga é distribuída de forma eficaz?",
+  "outDir": "results/ce1/2026-12-01T00-19-11-772Z",
+  "seed": "results/ce1/seed.json",
+  "regimeMs": 180000,
+  "runStartedAt": "2026-12-01T00:19:11.773Z",
+  "runEndedAt": "2026-12-01T00:22:20.961Z",
+  "connectionsByInstance": {
+    "chat-3": 33,
+    "chat-2": 33,
+    "chat-1": 34
+  },
+  "loginsByAuthInstance": {
+    "auth-2": 50,
+    "auth-1": 50
+  },
+  "deliveries": 46318,
+  "deliveriesExpected": 46318,
+  "deliveryRate": 1,
+  "crossInstanceDeliveries": 32818,
+  "crossInstanceDeliveryRate": 0.7085366380240943,
+  "verificationMismatches": 0
+}

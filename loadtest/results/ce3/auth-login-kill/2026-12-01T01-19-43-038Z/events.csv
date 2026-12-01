@@ -1,0 +1,5 @@
+elapsedMs,event,detail
+0,login:start,100 usuários
+115,failure:injected,docker stop auth-1
+1488,login:end,96/100 ok
+7136,failure:restored,docker start auth-1 (healthy=true)

@@ -1,0 +1,167 @@
+elapsedMs,username,event,instanceId,detail
+47,lt_001,session,chat-1,
+48,lt_003,session,chat-3,
+48,lt_007,session,chat-1,
+49,lt_010,session,chat-1,
+50,lt_004,session,chat-3,
+51,lt_012,session,chat-3,
+53,lt_002,session,chat-2,
+55,lt_014,session,chat-1,
+57,lt_018,session,chat-1,
+62,lt_006,session,chat-1,
+63,lt_016,session,chat-3,
+65,lt_009,session,chat-3,
+66,lt_023,session,chat-1,
+66,lt_011,session,chat-3,
+68,lt_024,session,chat-1,
+69,lt_025,session,chat-3,
+70,lt_005,session,chat-2,
+71,lt_020,session,chat-1,
+73,lt_022,session,chat-3,
+74,lt_029,session,chat-1,
+77,lt_008,session,chat-2,
+79,lt_027,session,chat-3,
+81,lt_030,session,chat-3,
+86,lt_017,session,chat-2,
+88,lt_031,session,chat-1,
+90,lt_036,session,chat-1,
+91,lt_021,session,chat-2,
+94,lt_033,session,chat-3,
+95,lt_037,session,chat-1,
+98,lt_034,session,chat-3,
+99,lt_044,session,chat-1,
+101,lt_026,session,chat-2,
+102,lt_038,session,chat-3,
+103,lt_042,session,chat-1,
+105,lt_040,session,chat-3,
+107,lt_047,session,chat-1,
+109,lt_045,session,chat-3,
+111,lt_019,session,chat-2,
+115,lt_049,session,chat-1,
+116,lt_046,session,chat-3,
+118,lt_051,session,chat-3,
+120,lt_054,session,chat-1,
+120,lt_055,session,chat-1,
+121,lt_052,session,chat-3,
+122,lt_028,session,chat-2,
+123,lt_013,session,chat-2,
+124,lt_060,session,chat-1,
+125,lt_057,session,chat-3,
+126,lt_015,session,chat-2,
+128,lt_061,session,chat-1,
+128,lt_058,session,chat-3,
+130,lt_032,session,chat-2,
+131,lt_066,session,chat-1,
+132,lt_063,session,chat-3,
+133,lt_064,session,chat-3,
+134,lt_067,session,chat-1,
+136,lt_035,session,chat-2,
+137,lt_071,session,chat-3,
+140,lt_069,session,chat-3,
+140,lt_039,session,chat-2,
+149,lt_041,session,chat-2,
+152,lt_074,session,chat-3,
+153,lt_072,session,chat-1,
+156,lt_079,session,chat-3,
+157,lt_075,session,chat-1,
+159,lt_043,session,chat-2,
+160,lt_085,session,chat-1,
+161,lt_084,session,chat-3,
+163,lt_081,session,chat-3,
+165,lt_048,session,chat-2,
+167,lt_078,session,chat-1,
+183,lt_050,session,chat-2,
+184,lt_089,session,chat-3,
+184,lt_077,session,chat-3,
+188,lt_053,session,chat-2,
+189,lt_082,session,chat-1,
+208,lt_056,session,chat-2,
+221,lt_088,session,chat-1,
+225,lt_059,session,chat-2,
+226,lt_094,session,chat-3,
+228,lt_065,session,chat-2,
+229,lt_093,session,chat-3,
+229,lt_083,session,chat-1,
+230,lt_062,session,chat-2,
+237,lt_099,session,chat-3,
+238,lt_100,session,chat-3,
+238,lt_068,session,chat-2,
+239,lt_091,session,chat-1,
+244,lt_096,session,chat-1,
+248,lt_098,session,chat-1,
+248,lt_070,session,chat-2,
+255,lt_076,session,chat-2,
+258,lt_080,session,chat-2,
+261,lt_090,session,chat-2,
+264,lt_087,session,chat-2,
+267,lt_073,session,chat-2,
+271,lt_086,session,chat-2,
+275,lt_092,session,chat-2,
+277,lt_095,session,chat-2,
+278,lt_097,session,chat-2,
+20619,lt_097,disconnected,chat-2,transport close
+20620,lt_095,disconnected,chat-2,transport close
+20620,lt_092,disconnected,chat-2,transport close
+20620,lt_086,disconnected,chat-2,transport close
+20620,lt_073,disconnected,chat-2,transport close
+20621,lt_087,disconnected,chat-2,transport close
+20621,lt_090,disconnected,chat-2,transport close
+20621,lt_080,disconnected,chat-2,transport close
+20621,lt_076,disconnected,chat-2,transport close
+20621,lt_070,disconnected,chat-2,transport close
+20622,lt_068,disconnected,chat-2,transport close
+20622,lt_065,disconnected,chat-2,transport close
+20622,lt_062,disconnected,chat-2,transport close
+20622,lt_059,disconnected,chat-2,transport close
+20622,lt_056,disconnected,chat-2,transport close
+20622,lt_053,disconnected,chat-2,transport close
+20622,lt_050,disconnected,chat-2,transport close
+20623,lt_048,disconnected,chat-2,transport close
+20623,lt_043,disconnected,chat-2,transport close
+20623,lt_041,disconnected,chat-2,transport close
+20623,lt_039,disconnected,chat-2,transport close
+20623,lt_035,disconnected,chat-2,transport close
+20623,lt_032,disconnected,chat-2,transport close
+20623,lt_028,disconnected,chat-2,transport close
+20623,lt_019,disconnected,chat-2,transport close
+20623,lt_026,disconnected,chat-2,transport close
+20623,lt_021,disconnected,chat-2,transport close
+20623,lt_017,disconnected,chat-2,transport close
+20623,lt_015,disconnected,chat-2,transport close
+20623,lt_013,disconnected,chat-2,transport close
+20623,lt_008,disconnected,chat-2,transport close
+20624,lt_005,disconnected,chat-2,transport close
+20624,lt_002,disconnected,chat-2,transport close
+42196,lt_053,reconnected,chat-1,recoveryMs=21574
+42403,lt_005,reconnected,chat-1,recoveryMs=21779
+42508,lt_021,reconnected,chat-3,recoveryMs=21885
+42573,lt_068,reconnected,chat-3,recoveryMs=21951
+42631,lt_097,reconnected,chat-1,recoveryMs=22012
+42691,lt_090,reconnected,chat-1,recoveryMs=22070
+42720,lt_095,reconnected,chat-3,recoveryMs=22100
+42735,lt_015,reconnected,chat-3,recoveryMs=22111
+42750,lt_050,reconnected,chat-1,recoveryMs=22127
+42794,lt_008,reconnected,chat-1,recoveryMs=22170
+42857,lt_092,reconnected,chat-3,recoveryMs=22237
+42900,lt_013,reconnected,chat-3,recoveryMs=22277
+42905,lt_002,reconnected,chat-1,recoveryMs=22281
+42909,lt_019,reconnected,chat-1,recoveryMs=22286
+42942,lt_043,reconnected,chat-3,recoveryMs=22319
+43023,lt_048,reconnected,chat-1,recoveryMs=22401
+43026,lt_080,reconnected,chat-1,recoveryMs=22405
+43028,lt_059,reconnected,chat-3,recoveryMs=22406
+43208,lt_086,reconnected,chat-3,recoveryMs=22587
+43266,lt_056,reconnected,chat-3,recoveryMs=22644
+43291,lt_028,reconnected,chat-1,recoveryMs=22668
+43372,lt_070,reconnected,chat-1,recoveryMs=22750
+43379,lt_032,reconnected,chat-3,recoveryMs=22756
+43401,lt_035,reconnected,chat-3,recoveryMs=22778
+43536,lt_041,reconnected,chat-1,recoveryMs=22913
+43786,lt_062,reconnected,chat-1,recoveryMs=23164
+43802,lt_065,reconnected,chat-3,recoveryMs=23181
+43907,lt_087,reconnected,chat-3,recoveryMs=23287
+43942,lt_017,reconnected,chat-1,recoveryMs=23318
+43952,lt_073,reconnected,chat-1,recoveryMs=23332
+43997,lt_039,reconnected,chat-3,recoveryMs=23374
+44086,lt_026,reconnected,chat-3,recoveryMs=23463
+44099,lt_076,reconnected,chat-1,recoveryMs=23478
