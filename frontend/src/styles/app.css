@@ -1,24 +1,62 @@
 /* CSS moderno, sem framework de UI pesado (AD-10): flexbox/grid +
    media queries. Breakpoint único em 768px: abaixo dele, a lista de
-   conversas e a conversa aberta viram telas separadas (uma por vez). */
+   conversas e a conversa aberta viram telas separadas (uma por vez).
+   Paleta em variáveis, com tema claro e escuro (prefers-color-scheme);
+   contraste AA nos dois temas, alvos de toque de 44px e foco visível. */
 
 :root {
-  --color-bg: #f4f5f7;
+  color-scheme: light dark;
+  --color-bg: #eef1f5;
   --color-surface: #ffffff;
-  --color-border: #e1e4e8;
-  --color-text: #1a1d23;
-  --color-text-muted: #6b7280;
-  --color-primary: #2563eb;
+  --color-surface-2: #f4f6f9;
+  --color-border: #dde2e9;
+  --color-text: #14171c;
+  --color-text-muted: #5b6472;
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
   --color-primary-contrast: #ffffff;
-  --color-bubble-own: #2563eb;
+  --color-primary-soft: #e8eefd;
+  --color-link: #1d4ed8;
+  --color-bubble-own: #1d4ed8;
   --color-bubble-own-text: #ffffff;
-  --color-bubble-other: #eef0f3;
-  --color-danger: #dc2626;
-  --radius: 10px;
+  --color-bubble-other: #ffffff;
+  --color-danger: #c81e1e;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.16), 0 2px 6px rgba(16, 24, 40, 0.08);
+  --focus-ring: 0 0 0 3px rgba(29, 78, 216, 0.28);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --tap: 44px;
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f1115;
+    --color-surface: #181b21;
+    --color-surface-2: #20242b;
+    --color-border: #2d323b;
+    --color-text: #e8eaee;
+    --color-text-muted: #9aa3b2;
+    --color-primary: #2f62e8;
+    --color-primary-hover: #2552cf;
+    --color-primary-soft: #1c2742;
+    --color-link: #8fb0ff;
+    --color-bubble-own: #2f62e8;
+    --color-bubble-other: #232831;
+    --color-danger: #ff8a8a;
+    --color-success: #4ade80;
+    --color-warning: #fbbf24;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    --focus-ring: 0 0 0 3px rgba(143, 176, 255, 0.35);
+  }
 }
 
 * {
@@ -33,13 +71,21 @@ body,
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
   background: var(--color-bg);
   color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
 }
 
 button {
   font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
 }
 
 .app-loading {
@@ -53,68 +99,114 @@ button {
 /* --- botões e campos genéricos ------------------------------------ */
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  min-height: var(--tap);
   padding: var(--spacing-sm) var(--spacing-md);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
   cursor: pointer;
   font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .btn:hover {
-  background: var(--color-bg);
+  background: var(--color-surface-2);
 }
 
 .btn:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 .btn--primary {
   background: var(--color-primary);
   color: var(--color-primary-contrast);
   border-color: var(--color-primary);
+  font-weight: 600;
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 
 .btn--link {
+  min-height: var(--tap);
   background: none;
   border: none;
-  color: var(--color-primary);
-  padding: 0;
+  color: var(--color-link);
+  padding: 0 var(--spacing-sm);
+  text-decoration: none;
+}
+
+.btn--link:hover {
+  background: none;
   text-decoration: underline;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 6px;
   margin-bottom: var(--spacing-md);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .field input,
 .user-search input,
 textarea {
-  padding: var(--spacing-sm);
+  min-height: var(--tap);
+  padding: 10px 12px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
   font-size: 1rem;
+  font-weight: 400;
   font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field input:focus,
+.user-search input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.field input::placeholder,
+.user-search input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted);
 }
 
 .field-error,
 .form-error {
   color: var(--color-danger);
   font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .form-error {
   margin: var(--spacing-sm) 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 /* --- tela de autenticação ------------------------------------------ */
