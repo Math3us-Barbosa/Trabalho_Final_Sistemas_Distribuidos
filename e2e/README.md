@@ -20,3 +20,15 @@ npm test
 
 `playwright.config.js` define dois projetos — `desktop` e `mobile` — e cada spec em
 `tests/` roda nos dois, automaticamente, sem duplicar código.
+
+## Modo demonstração
+
+Para mostrar ou gravar o teste na apresentação (desligado por padrão):
+
+```bash
+E2E_SLOWMO=800 npx playwright test --project=desktop --workers=1 --headed   # janelas visíveis, em câmera lenta
+E2E_SLOWMO=800 E2E_VIDEO=1 npx playwright test --project=desktop --workers=1 # um .webm por usuário em test-results/
+npx playwright test --ui                                                     # modo interativo, passo a passo
+```
+
+`E2E_SLOWMO` é a pausa (ms) entre cada ação do navegador. `test-results/` é apagado a cada execução: copie os vídeos antes de rodar de novo.

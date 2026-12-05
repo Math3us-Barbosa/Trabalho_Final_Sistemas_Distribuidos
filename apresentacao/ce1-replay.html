@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudos de caso CE-1 e CE-2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: um replay de laboratório para projetar em sala, sóbrio e exato
+   IDEA o painel de um instrumento de medição tocando de novo os 3 minutos do teste
+   PICTURE três racks (chat-1/2/3) enchendo de usuários, e gráficos que crescem com o relógio
+   COLOUR alumínio, tinta preta, laranja como ponteiro; réplicas em laranja, azul e grafite
+   TYPE Geist 600 + Geist
+   LAYOUT barra de controle no topo; abaixo, a vista ativa: racks + gráficos (laptop), empilhado no celular */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1c1d20);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b5f66,#9aa0a8);--rule:light-dark(#cfd1d5,#2e3035);--acc:#ff4f00;--c1:#ff4f00;--c2:light-dark(#1f5fd6,#5b9bff);--c3:light-dark(#3d4249,#b8bec6);--good:light-dark(#0f7b45,#3fcf85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,3.4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:600;text-wrap:balance}
+.src{color:var(--mute);font-size:14px;margin:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:112px;font-weight:600}
+.clock{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.phase{color:var(--mute);font-size:14px}
+#scrub{flex:1 1 220px;accent-color:var(--acc);height:44px}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs a{color:var(--ink);text-decoration:none;padding:10px 16px;border-radius:8px;border:1px solid var(--rule);min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.view{display:none}.view.on{display:grid;gap:18px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.card h2{font-size:18px;margin:0 0 4px;font-weight:600}
+.card p.n{margin:0 0 10px;color:var(--mute);font-size:14px}
+.racks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rack{border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--bg)}
+.rack b{display:flex;align-items:center;gap:6px;font-size:16px}
+.sw{width:10px;height:10px;border-radius:50%;flex:none}
+.dots{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:10px 0;min-height:66px}
+.dots i{aspect-ratio:1;border-radius:50%;background:currentColor;opacity:0;transform:scale(.3);transition:opacity .25s,transform .25s}
+.dots i.v{opacity:1;transform:none}
+.big{font-size:clamp(24px,2.6vw,34px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.lab{font-size:13px;color:var(--mute)}
+.auth{margin-top:14px;display:grid;gap:8px}
+.arow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px}
+.track{height:12px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--ink);width:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.fig{position:relative;height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12.5px Geist,system-ui,sans-serif;fill:var(--mute)}
+.stack{display:grid;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px}
+.kpi .big{font-size:clamp(26px,3vw,40px)}
+.ok{color:var(--good)}
+.final{opacity:.25;transition:opacity .4s}.final.on{opacity:1}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+#ce2.view.on{grid-template-columns:minmax(0,1fr)}
+.topo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px}
+.topo h3{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.nodes{display:flex;flex-wrap:wrap;gap:8px}
+.node{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);font-size:15px;font-variant-numeric:tabular-nums}
+.node small{color:var(--mute);font-size:13px}
+.node.var{border-color:var(--acc);border-width:2px;font-weight:600}
+.node.var small{color:var(--ink);font-weight:500}
+.vary{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vary .arrow{color:var(--mute)}
+table.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
+.res th,.res td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.res th:first-child,.res td:first-child{text-align:left}
+.res thead th{font-size:14px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink)}
+.res thead th span{display:block;color:var(--ink);font-size:16px}
+.res td .p{color:var(--mute);font-size:14px;margin-left:8px}
+.res td.sat{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.res td.sat .p{color:var(--ink);font-weight:600}
+.res tr.top td{font-weight:600}
+.res tr.top td .p{color:var(--ink)}
+.tscroll{overflow-x:auto}
+.sumrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px}
+.sumrow .big{font-size:clamp(22px,2.4vw,30px)}
+body.static .bar{display:none}
+@media(max-width:900px){.view.on{grid-template-columns:minmax(0,1fr)}.topo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.racks{gap:6px}.rack{padding:7px}.dots{grid-template-columns:repeat(5,1fr)}.fig{height:200px}}
+@media(prefers-reduced-motion:reduce){.dots i{transition:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <h1 id="title">A carga se divide em três partes iguais, e toda mensagem chega</h1>
+  <p class="src" id="sub">Replay da execução oficial 3 do CE-1: 100 usuários, 20 grupos, 3 min de regime, 3 réplicas do chat e 2 do auth. Dados reais de <code id="srcdir"></code>.</p>
+  <div class="bar" role="group" aria-label="Controles do replay">
+    <button id="play" type="button">Reproduzir</button>
+    <button id="restart" type="button">Reiniciar</button>
+    <label class="lab" for="speed">Duração</label>
+    <select id="speed"><option value="30">30 s</option><option value="60" selected>60 s</option><option value="188">tempo real</option></select>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Posição no teste">
+    <span class="clock" id="clock">0:00 / 3:00</span>
+    <span class="phase" id="phase">fases 1–2: login e conexões</span>
+  </div>
+  <nav class="tabs" aria-label="Vistas">
+    <a href="#balanceamento" id="tab-bal">Balanceamento</a>
+    <a href="#ce2" id="tab-ent">CE-2: escalabilidade</a>
+  </nav>
+</div></div>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="view" id="balanceamento" aria-label="Balanceamento">
+    <div class="card">
+      <h2>Para onde o Nginx mandou cada usuário</h2>
+      <p class="n">WebSocket por <code>least_conn</code>; logins por round-robin</p>
+      <div class="racks" id="racks"></div>
+      <div class="auth" id="auth"></div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <h2>Mensagens por segundo em cada réplica</h2>
+        <p class="n">Linhas sobrepostas = carga igual; janelas de 5 s</p>
+        <div class="legend" id="leg1"></div>
+        <div class="fig"><svg id="chMsgs" role="img" aria-label="Mensagens por segundo por réplica ao longo do teste"></svg></div>
+      </div>
+      <div class="card">
+        <h2>CPU de cada réplica do chat</h2>
+        <p class="n">% de um núcleo, amostrada pelo <code>docker stats</code> a cada ~3 s</p>
+        <div class="legend" id="leg2"></div>
+        <div class="fig"><svg id="chCpu" role="img" aria-label="CPU por réplica do chat ao longo do teste"></svg></div>
+        <p class="note" id="mongoNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="ce2" aria-label="CE-2: escalabilidade">
+    <div class="card">
+      <div class="topo">
+        <div>
+          <h3>O que varia: réplicas do chat-service</h3>
+          <div class="vary">
+            <span class="node var">1 réplica <small>chat-1</small></span><span class="arrow">→</span>
+            <span class="node var">2 réplicas <small>chat-1, chat-2</small></span><span class="arrow">→</span>
+            <span class="node var">3 réplicas <small>chat-1, chat-2, chat-3</small></span>
+          </div>
+          <p class="note">Cada réplica limitada a <b>0,5 CPU</b> (<code>compose.loadtest.yml</code>) para que 100 usuários consigam saturá-la. Réplicas ligadas e desligadas com <code>docker stop</code>/<code>docker start</code>.</p>
+        </div>
+        <div>
+          <h3>O que fica fixo</h3>
+          <div class="nodes">
+            <span class="node">Nginx <small>×1</small></span>
+            <span class="node">auth-service <small>×2</small></span>
+            <span class="node">MongoDB <small>×3 nós</small></span>
+            <span class="node">Redis <small>×1</small></span>
+            <span class="node">PostgreSQL <small>×1</small></span>
+          </div>
+          <p class="note">Mesmos 100 usuários do CE-1. Cada usuário ativo envia uma mensagem a cada 150–350 ms.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Vazão e latência de entrega (p95) a cada degrau de carga</h2>
+      <p class="n">7 degraus de usuários ativos ao mesmo tempo, 40 s de medição cada. Em destaque: onde 1 réplica satura.</p>
+      <div class="tscroll">
+      <table class="res">
+        <thead><tr><th>Usuários ativos</th><th><span>1 réplica</span>vazão · p95</th><th><span>2 réplicas</span>vazão · p95</th><th><span>3 réplicas</span>vazão · p95</th></tr></thead>
+        <tbody>
+          <tr><td>10</td><td>40,1/s<span class="p">83 ms</span></td><td>35,6/s<span class="p">180 ms</span></td><td>21,1/s<span class="p">794 ms*</span></td></tr>
+          <tr><td>25</td><td>104,2/s<span class="p">11 ms</span></td><td>87,3/s<span class="p">212 ms</span></td><td>103,4/s<span class="p">16 ms</span></td></tr>
+          <tr><td>40</td><td>161,2/s<span class="p">102 ms</span></td><td>155,2/s<span class="p">105 ms</span></td><td>134,9/s<span class="p">217 ms</span></td></tr>
+          <tr><td>55</td><td><b>204,2/s</b><span class="p">150 ms</span></td><td>226,5/s<span class="p">32 ms</span></td><td>183,2/s<span class="p">444 ms</span></td></tr>
+          <tr><td>70</td><td class="sat">188,4/s<span class="p">504 ms</span></td><td>273,1/s<span class="p">127 ms</span></td><td>283,0/s<span class="p">53 ms</span></td></tr>
+          <tr><td>85</td><td class="sat">148,9/s<span class="p">955 ms</span></td><td>336,9/s<span class="p">80 ms</span></td><td>342,2/s<span class="p">67 ms</span></td></tr>
+          <tr class="top"><td>100</td><td class="sat">172,5/s<span class="p">1.396 ms</span></td><td>348,2/s<span class="p">239 ms</span></td><td>382,1/s<span class="p">132 ms</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="note">* Ruído de partida: poucas amostras no primeiro degrau, sem relação com saturação.</p>
+    </div>
+
+    <div class="card">
+      <div class="sumrow">
+        <div><div class="big">204 → 348 → 382</div><div class="lab">msgs/s de vazão máxima com 1, 2 e 3 réplicas</div></div>
+        <div><div class="big">1.396 → 239 → 132</div><div class="lab">ms de p95 de entrega com 100 usuários ativos</div></div>
+        <div><div class="big">+71% · +10%</div><div class="lab">ganho de vazão de 1→2 e de 2→3 réplicas: o MongoDB compartilhado vira o próximo limite</div></div>
+        <div><div class="big ok">0% de erro</div><div class="lab">em todos os degraus: saturado, o sistema fica lento, mas não perde mensagem. CPU do gerador: máx. 63%</div></div>
+      </div>
+    </div>
+  </section>
+</div></main>
+
+<script>
+{
+const D = {"source":"loadtest/results/ce1/2026-12-01T00-46-18-584Z","bucketS":5,"regimeS":180,"perInst":[[39,58,56,52,47,54,56,56,58,56,55,55,57,47,42,55,56,54,50,59,56,58,59,53,50,60,59,53,50,58,55,59,53,56,61,56],[35,61,53,56,44,57,48,51,56,53,53,52,54,45,41,61,49,54,56,49,57,57,49,57,56,55,59,48,49,53,56,51,57,56,51,58],[38,61,49,55,50,56,53,54,52,56,56,56,53,44,40,50,62,51,53,54,53,51,59,49,59,52,55,52,44,58,51,58,49,57,58,57]],"expected":[920,1436,1238,1227,1101,1343,1237,1225,1350,1333,1268,1283,1228,1096,987,1318,1319,1255,1295,1322,1382,1318,1407,1271,1373,1327,1341,1209,1111,1337,1250,1376,1327,1305,1346,1347],"delivered":[920,1436,1238,1227,1101,1343,1237,1225,1350,1333,1268,1283,1228,1096,987,1318,1319,1255,1295,1322,1382,1318,1407,1271,1373,1327,1341,1209,1111,1337,1250,1376,1327,1305,1346,1347],"cross":[646,1016,891,863,786,968,864,879,963,942,913,911,884,786,722,934,931,888,925,927,988,940,1015,887,984,953,945,872,787,948,895,975,943,919,941,950],"p50":[6.9,6.7,7.4,121,601.1,6.4,6.4,6.4,6.6,6.3,6.3,6.3,98.6,981.9,6.5,6.2,6.3,6.2,6.9,54.1,6.7,6.4,6.5,6.3,6.5,6.3,6.3,108.1,593.1,6.2,6.5,6,6.6,6.3,6.3,6.2],"p95":[8.9,10.4,163.4,611.8,952.4,8.7,8,8.6,8.2,8.4,7.9,114,622.8,3120.5,64.5,7.7,8,7.8,109.4,175.3,8.6,7.9,8.5,7.9,8.7,7.9,155.8,201.6,816.5,105.5,8.5,7.6,8.9,7.8,8.5,7.8],"cpu":{"chat-1":[[0.7,7.1],[3.9,6.5],[6,5.2],[9,5.2],[12.9,4.3],[15,3.7],[18.9,3.3],[21,2],[24.9,4.3],[27,4.5],[30.9,3.5],[33,5.1],[36.9,4.8],[39,5.2],[42.9,6.8],[45,3.3],[48.9,5.9],[51,3.7],[54.9,10.7],[57,3.4],[60.9,4.7],[63,6],[66.9,3.1],[69,1],[72.9,7.2],[75,2.9],[78.9,6.2],[81,4.2],[84.9,3.5],[87,4.3],[90.9,3.3],[93,7],[96.9,3.5],[99,3.8],[102.9,5.9],[105,4.2],[108.9,3.6],[111,4.7],[115,3.4],[117,4.1],[120.9,3.4],[123,5.8],[126.9,2.8],[129,6.1],[132.9,2.7],[135,4],[138.9,6.7],[141,2.9],[144.9,3.2],[147,3.3],[150.9,3.3],[153,3.3],[156.9,4.3],[159,12.1],[162.9,4.6],[165,3.8],[168.9,6.1],[171,5.4],[175,5],[177,5],[181,0.2],[183,0.2],[186.9,0.1],[189,2.7]],"chat-2":[[0.7,7.3],[3.9,8.4],[6,6.8],[9,5.4],[12.9,4],[15,3.8],[18.9,3.9],[21,2.3],[24.9,11.5],[27,9.4],[30.9,3],[33,3.4],[36.9,6.9],[39,3.1],[42.9,6.3],[45,2.4],[48.9,3.5],[51,4.1],[54.9,3.9],[57,4.1],[60.9,4.5],[63,8],[66.9,3.9],[69,0.5],[72.9,8.2],[75,2.6],[78.9,3.2],[81,3.1],[84.9,3.8],[87,3.1],[90.9,3.1],[93,7.1],[96.9,3.6],[99,3.7],[102.9,7.9],[105,2.7],[108.9,3],[111,3.8],[115,3.2],[117,3.5],[120.9,3.4],[123,6.3],[126.9,2.8],[129,4.3],[132.9,3.3],[135,3.8],[138.9,3],[141,2.5],[144.9,2.2],[147,2.5],[150.9,4.3],[153,3.7],[156.9,3.9],[159,6],[162.9,4.4],[165,6.3],[168.9,5.9],[171,5.5],[175,3.5],[177,5],[181,0.1],[183,0.2],[186.9,0.1],[189,2.6]],"chat-3":[[0.7,7.7],[3.9,6.7],[6,6.2],[9,5],[12.9,5.6],[15,2.9],[18.9,4.5],[21,2.4],[24.9,12.5],[27,7.7],[30.9,4.1],[33,3.8],[36.9,7.8],[39,4.7],[42.9,4.3],[45,2.5],[48.9,4.4],[51,4.2],[54.9,4.5],[57,4],[60.9,4.4],[63,5.9],[66.9,3.9],[69,1.4],[72.9,6.9],[75,2.2],[78.9,3.8],[81,5.3],[84.9,4.5],[87,4.1],[90.9,3.7],[93,7.5],[96.9,3.6],[99,3.8],[102.9,7.2],[105,4],[108.9,3.2],[111,4.7],[115,3.9],[117,3.3],[120.9,5.1],[123,7.2],[126.9,2.9],[129,3.1],[132.9,3.9],[135,3.4],[138.9,6],[141,2.5],[144.9,2.1],[147,2.8],[150.9,4],[153,3.3],[156.9,3.4],[159,6.7],[162.9,6.1],[165,4],[168.9,7],[171,3.9],[175,4.6],[177,4.8],[181,0.1],[183,0.3],[186.9,0.1],[189,2.4]]},"mongoAvg":[19.5,21.4,17.5],"conns":[2,0,0,2,1,1,1,2,0,2,2,1,0,1,0,2,0,1,0,1,2,1,2,0,2,1,0,1,0,2,2,1,2,1,0,0,1,2,1,0,2,0,2,1,0,1,2,0,1,0,2,1,2,0,0,1,2,0,1,0,1,2,1,2,0,2,0,2,0,1,2,0,2,2,1,2,2,2,0,1,1,0,1,0,1,0,2,1,0,2,1,2,1,2,0,1,0,1,0,0],"connsByInst":[34,33,33],"logins":[50,50],"totals":{"messages":5760,"deliveries":45808,"expected":45808,"cross":32581,"mismatches":0,"conversations":70,"p50":6.6,"p95":588.5,"p99":1081.3}};
+const B = D.bucketS, R = D.regimeS, NB = D.perInst[0].length, PRE = 8;
+const INST = ['chat-1', 'chat-2', 'chat-3'], COL = ['var(--c1)', 'var(--c2)', 'var(--c3)'];
+const fmt = (n) => Math.round(n).toLocaleString('pt-BR');
+const fmt1 = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const mmss = (s) => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('srcdir').textContent = D.source;
+
+let t = reduce ? R : -PRE, playing = false, last = 0;
+const total = PRE + R;
+
+const cum = (arr, tt) => { if (tt <= 0) return 0; const b = Math.min(NB, Math.floor(tt / B)); let s = 0; for (let i = 0; i < b; i++) s += arr[i]; if (b < NB) s += arr[b] * ((tt - b * B) / B); return s; };
+const sumArr = (i) => D.perInst[0][i] + D.perInst[1][i] + D.perInst[2][i];
+const allMsgs = Array.from({ length: NB }, (_, i) => sumArr(i));
+
+// racks: dots in connection order
+const order = INST.map(() => []);
+D.conns.forEach((inst, k) => order[inst].push(k));
+$('racks').innerHTML = INST.map((name, i) => `<div class="rack" style="color:${COL[i]}"><b style="color:var(--ink)"><span class="sw" style="background:${COL[i]}"></span>${name}</b><div class="dots">${order[i].map((k) => `<i data-k="${k}"></i>`).join('')}</div><div class="big" style="color:var(--ink)" id="rc${i}">0</div><div class="lab">conexões</div><div class="big" style="color:var(--ink);font-size:20px;margin-top:6px" id="rm${i}">0</div><div class="lab">mensagens enviadas</div></div>`).join('');
+$('auth').innerHTML = ['auth-1', 'auth-2'].map((n, i) => `<div class="arow"><span>${n}</span><div class="track"><div class="fill" id="af${i}"></div></div><span class="num" id="an${i}">0</span></div>`).join('') + '<div class="lab">logins por réplica do auth (de 100)</div>';
+const dots = [...document.querySelectorAll('.dots i')];
+$('mongoNote').textContent = `Para comparar: cada nó do MongoDB ficou com ${D.mongoAvg.map(fmt1).join(' / ')}% de CPU média. O banco trabalha mais que as réplicas do chat.`;
+
+const legend = (id, items) => { $(id).innerHTML = items.map(([c, l, dash]) => `<span><svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="${c}" stroke-width="2.5" ${dash ? 'stroke-dasharray="4 3"' : ''}/></svg>${l}</span>`).join(''); };
+legend('leg1', INST.map((n, i) => [COL[i], n]));
+legend('leg2', INST.map((n, i) => [COL[i], n]));
+
+const bucketPts = (arr, k) => arr.map((v, i) => [(i + 0.5) * B, v / k]);
+const series = {
+  chMsgs: { s: INST.map((_, i) => ({ c: COL[i], p: bucketPts(D.perInst[i], B) })), ymax: 15, unit: '/s' },
+  chCpu: { s: INST.map((n, i) => ({ c: COL[i], p: D.cpu[n] })), ymax: 15, unit: '%' },
+};
+
+function draw(id) {
+  const svg = $(id), cfg = series[id], W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const L = 58, Rr = 24, T = 10, Bt = 26, iw = W - L - Rr, ih = H - T - Bt;
+  const X = (s) => L + (s / R) * iw;
+  const Y = cfg.log ? (v) => T + ih - (Math.log10(Math.max(v, cfg.log[0])) - Math.log10(cfg.log[0])) / (Math.log10(cfg.log[1]) - Math.log10(cfg.log[0])) * ih : (v) => T + ih - Math.min(v, cfg.ymax) / cfg.ymax * ih;
+  const yt = cfg.log ? [1, 10, 100, 1000, 10000] : [0, cfg.ymax / 3, (2 * cfg.ymax) / 3, cfg.ymax];
+  const ylab = (v) => cfg.log ? (v >= 1000 ? `${v / 1000} s` : `${v} ms`) : `${fmt(v)}${cfg.unit === '%' ? '%' : ''}`;
+  const xt = W < 520 ? [0, 60, 120, 180] : [0, 30, 60, 90, 120, 150, 180];
+  let h = yt.map((v) => `<line x1="${L}" x2="${L + iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${ylab(v)}</text>`).join('');
+  h += xt.map((s) => `<text x="${X(s)}" y="${H - 6}" text-anchor="middle">${mmss(s)}</text>`).join('');
+  for (const se of cfg.s) {
+    const pts = se.p.filter(([x]) => x <= t && x >= 0);
+    if (pts.length > 1) h += `<polyline fill="none" stroke="${se.c}" stroke-width="2.25" stroke-linejoin="round" points="${pts.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}"/>`;
+    if (pts.length) { const [x, y] = pts[pts.length - 1]; h += `<circle cx="${X(x)}" cy="${Y(y)}" r="3.5" fill="${se.c}"/>`; }
+  }
+  if (t > 0 && t < R) h += `<line x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${T + ih}" stroke="var(--mute)" stroke-dasharray="3 4"/>`;
+  svg.innerHTML = h;
+}
+const charts = Object.keys(series);
+const ro = new ResizeObserver(() => charts.forEach(draw));
+charts.forEach((id) => ro.observe($(id)));
+
+function render() {
+  const intro = Math.min(1, Math.max(0, (t + PRE) / (PRE * 0.85)));
+  const shown = Math.round(D.conns.length * intro);
+  for (const d of dots) d.classList.toggle('v', Number(d.dataset.k) < shown);
+  INST.forEach((_, i) => { $(`rc${i}`).textContent = order[i].filter((k) => k < shown).length; $(`rm${i}`).textContent = fmt(cum(D.perInst[i], t)); });
+  D.logins.forEach((n, i) => { const v = Math.round(n * intro); $(`af${i}`).style.width = `${v}%`; $(`an${i}`).textContent = v; });
+  const done = t >= R;
+  $('clock').textContent = `${mmss(Math.max(0, t))} / ${mmss(R)}`;
+  $('phase').textContent = t < 0 ? 'fases 1–2: login e conexões' : done ? 'fase 4: verificação concluída' : 'fase 3: regime';
+  $('scrub').value = String(Math.round(((t + PRE) / total) * 1000));
+  charts.forEach(draw);
+}
+
+function frame(ts) {
+  if (!playing) return;
+  if (last) t += ((ts - last) / 1000) * (total / Number($('speed').value));
+  last = ts;
+  if (t >= R) { t = R; playing = false; $('play').textContent = 'Reproduzir'; }
+  render();
+  if (playing) requestAnimationFrame(frame);
+}
+function play() { if (t >= R) t = -PRE; playing = true; last = 0; $('play').textContent = 'Pausar'; requestAnimationFrame(frame); }
+function pause() { playing = false; $('play').textContent = 'Reproduzir'; }
+$('play').addEventListener('click', () => (playing ? pause() : play()));
+$('restart').addEventListener('click', () => { t = -PRE; render(); play(); });
+$('scrub').addEventListener('input', (e) => { t = (Number(e.target.value) / 1000) * total - PRE; render(); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  const replayOn = !document.body.classList.contains('static');
+  if (e.code === 'Space' && replayOn) { e.preventDefault(); playing ? pause() : play(); }
+  if ((e.key === 'r' || e.key === 'R') && replayOn) { t = -PRE; render(); play(); }
+  if (e.key === '1') location.hash = 'balanceamento';
+  if (e.key === '2') location.hash = 'ce2';
+});
+
+function route() {
+  const v = location.hash === '#ce2' ? 'ce2' : 'balanceamento';
+  for (const id of ['balanceamento', 'ce2']) $(id).classList.toggle('on', id === v);
+  $('tab-bal').toggleAttribute('aria-current', v === 'balanceamento'); if (v === 'balanceamento') $('tab-bal').setAttribute('aria-current', 'page');
+  $('tab-ent').toggleAttribute('aria-current', v === 'ce2'); if (v === 'ce2') $('tab-ent').setAttribute('aria-current', 'page');
+  document.body.classList.toggle('static', v === 'ce2');
+  if (v === 'ce2') pause();
+  $('title').textContent = v === 'ce2' ? 'Com 1 réplica do chat a vazão trava em 204 msgs/s; com 3, chega a 382' : 'A carga se divide em três partes iguais, e toda mensagem chega';
+  $('sub').innerHTML = v === 'ce2'
+    ? 'CE-2, execução oficial: as réplicas do <b>chat-service</b> variam de 1 a 3, com o resto do sistema fixo. Dados de <code>loadtest/results/ce2/2026-12-01</code>.'
+    : `Replay da execução oficial 3 do CE-1: 100 usuários, 20 grupos, 3 min de regime, 3 réplicas do chat e 2 do auth. Dados reais de <code>${D.source}</code>.`;
+  requestAnimationFrame(() => charts.forEach(draw));
+}
+addEventListener('hashchange', route);
+route();
+render();
+}
+</script>
+</body>
+</html>

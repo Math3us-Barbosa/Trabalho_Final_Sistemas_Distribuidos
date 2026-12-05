@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { uniqueUsername, registerAndLogin, openConversation } from './helpers.js';
+import { uniqueUsername, registerAndLogin, openConversation, newUserContext } from './helpers.js';
 
 // §12.3 — E2E (front ↔ backend): "dois contextos de navegador fazem
 // cadastro e login pela UI. Um cria a conversa, envia a mensagem, e o
@@ -8,8 +8,8 @@ import { uniqueUsername, registerAndLogin, openConversation } from './helpers.js
 // Roda nos dois projetos de playwright.config.js (desktop e celular) —
 // é isso que evidencia a responsividade (RF-06), sem duplicar o teste.
 test('conversa privada: A cria, envia, B vê chegar sem recarregar a página', async ({ browser }, testInfo) => {
-  const contextA = await browser.newContext(testInfo.project.use);
-  const contextB = await browser.newContext(testInfo.project.use);
+  const contextA = await newUserContext(browser, testInfo);
+  const contextB = await newUserContext(browser, testInfo);
 
   const userA = uniqueUsername('e2e_priv_a');
   const userB = uniqueUsername('e2e_priv_b');

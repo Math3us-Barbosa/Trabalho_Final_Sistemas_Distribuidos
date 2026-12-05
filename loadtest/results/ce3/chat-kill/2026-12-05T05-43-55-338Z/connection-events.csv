@@ -1,0 +1,169 @@
+elapsedMs,username,event,instanceId,detail
+90,lt_002,session,chat-3,
+92,lt_003,session,chat-2,
+96,lt_001,session,chat-1,
+109,lt_004,session,chat-2,
+116,lt_008,session,chat-1,
+119,lt_005,session,chat-3,
+126,lt_009,session,chat-1,
+131,lt_015,session,chat-2,
+135,lt_007,session,chat-3,
+151,lt_013,session,chat-1,
+154,lt_014,session,chat-3,
+161,lt_016,session,chat-2,
+170,lt_020,session,chat-2,
+175,lt_011,session,chat-3,
+182,lt_022,session,chat-2,
+186,lt_021,session,chat-3,
+188,lt_012,session,chat-1,
+192,lt_024,session,chat-1,
+197,lt_006,session,chat-2,
+201,lt_030,session,chat-3,
+209,lt_010,session,chat-2,
+219,lt_019,session,chat-1,
+232,lt_017,session,chat-3,
+234,lt_028,session,chat-2,
+245,lt_025,session,chat-3,
+247,lt_018,session,chat-1,
+249,lt_027,session,chat-2,
+258,lt_026,session,chat-3,
+267,lt_033,session,chat-2,
+268,lt_023,session,chat-1,
+276,lt_029,session,chat-1,
+299,lt_034,session,chat-2,
+314,lt_039,session,chat-2,
+316,lt_031,session,chat-3,
+320,lt_035,session,chat-3,
+325,lt_032,session,chat-1,
+328,lt_040,session,chat-2,
+336,lt_045,session,chat-2,
+351,lt_047,session,chat-2,
+362,lt_036,session,chat-1,
+367,lt_051,session,chat-2,
+369,lt_038,session,chat-3,
+370,lt_037,session,chat-1,
+371,lt_052,session,chat-2,
+376,lt_042,session,chat-1,
+382,lt_041,session,chat-3,
+386,lt_043,session,chat-1,
+387,lt_057,session,chat-2,
+392,lt_044,session,chat-3,
+399,lt_048,session,chat-1,
+402,lt_058,session,chat-2,
+404,lt_046,session,chat-3,
+407,lt_049,session,chat-1,
+417,lt_063,session,chat-2,
+419,lt_064,session,chat-2,
+421,lt_050,session,chat-3,
+422,lt_054,session,chat-1,
+425,lt_056,session,chat-1,
+430,lt_053,session,chat-3,
+435,lt_055,session,chat-3,
+437,lt_069,session,chat-2,
+442,lt_060,session,chat-1,
+447,lt_070,session,chat-2,
+452,lt_059,session,chat-3,
+455,lt_075,session,chat-2,
+456,lt_061,session,chat-1,
+463,lt_076,session,chat-2,
+468,lt_062,session,chat-3,
+472,lt_065,session,chat-3,
+474,lt_066,session,chat-1,
+478,lt_082,session,chat-2,
+481,lt_067,session,chat-1,
+484,lt_080,session,chat-2,
+484,lt_068,session,chat-3,
+489,lt_071,session,chat-3,
+494,lt_072,session,chat-1,
+496,lt_073,session,chat-1,
+502,lt_074,session,chat-3,
+502,lt_079,session,chat-1,
+505,lt_078,session,chat-3,
+511,lt_077,session,chat-1,
+514,lt_081,session,chat-3,
+515,lt_084,session,chat-1,
+517,lt_087,session,chat-2,
+522,lt_088,session,chat-2,
+523,lt_085,session,chat-1,
+524,lt_083,session,chat-3,
+527,lt_093,session,chat-2,
+530,lt_089,session,chat-1,
+531,lt_094,session,chat-2,
+534,lt_086,session,chat-3,
+542,lt_091,session,chat-1,
+544,lt_099,session,chat-2,
+545,lt_090,session,chat-3,
+548,lt_100,session,chat-2,
+550,lt_096,session,chat-1,
+551,lt_092,session,chat-3,
+552,lt_097,session,chat-1,
+555,lt_095,session,chat-3,
+558,lt_098,session,chat-3,
+21114,lt_100,disconnected,chat-2,transport close
+21116,lt_099,disconnected,chat-2,transport close
+21116,lt_094,disconnected,chat-2,transport close
+21116,lt_093,disconnected,chat-2,transport close
+21116,lt_088,disconnected,chat-2,transport close
+21117,lt_087,disconnected,chat-2,transport close
+21117,lt_080,disconnected,chat-2,transport close
+21117,lt_082,disconnected,chat-2,transport close
+21118,lt_076,disconnected,chat-2,transport close
+21118,lt_075,disconnected,chat-2,transport close
+21118,lt_070,disconnected,chat-2,transport close
+21118,lt_069,disconnected,chat-2,transport close
+21119,lt_064,disconnected,chat-2,transport close
+21119,lt_063,disconnected,chat-2,transport close
+21120,lt_058,disconnected,chat-2,transport close
+21121,lt_057,disconnected,chat-2,transport close
+21121,lt_052,disconnected,chat-2,transport close
+21121,lt_051,disconnected,chat-2,transport close
+21122,lt_047,disconnected,chat-2,transport close
+21122,lt_045,disconnected,chat-2,transport close
+21122,lt_040,disconnected,chat-2,transport close
+21122,lt_039,disconnected,chat-2,transport close
+21123,lt_034,disconnected,chat-2,transport close
+21123,lt_033,disconnected,chat-2,transport close
+21125,lt_027,disconnected,chat-2,transport close
+21125,lt_028,disconnected,chat-2,transport close
+21125,lt_022,disconnected,chat-2,transport close
+21125,lt_020,disconnected,chat-2,transport close
+21125,lt_016,disconnected,chat-2,transport close
+21126,lt_015,disconnected,chat-2,transport close
+21126,lt_010,disconnected,chat-2,transport close
+21126,lt_006,disconnected,chat-2,transport close
+21126,lt_004,disconnected,chat-2,transport close
+21126,lt_003,disconnected,chat-2,transport close
+22203,lt_099,reconnected,chat-3,recoveryMs=1087
+22219,lt_028,reconnected,chat-1,recoveryMs=1094
+22228,lt_047,reconnected,chat-1,recoveryMs=1106
+22228,lt_088,reconnected,chat-3,recoveryMs=1111
+22277,lt_080,reconnected,chat-3,recoveryMs=1159
+22296,lt_039,reconnected,chat-1,recoveryMs=1174
+22302,lt_070,reconnected,chat-1,recoveryMs=1184
+22321,lt_004,reconnected,chat-1,recoveryMs=1195
+22322,lt_063,reconnected,chat-3,recoveryMs=1202
+22324,lt_010,reconnected,chat-3,recoveryMs=1198
+22333,lt_006,reconnected,chat-1,recoveryMs=1207
+22382,lt_076,reconnected,chat-3,recoveryMs=1264
+22384,lt_064,reconnected,chat-3,recoveryMs=1266
+22398,lt_020,reconnected,chat-1,recoveryMs=1273
+22411,lt_075,reconnected,chat-1,recoveryMs=1293
+22419,lt_093,reconnected,chat-3,recoveryMs=1302
+22496,lt_027,reconnected,chat-3,recoveryMs=1371
+22502,lt_033,reconnected,chat-1,recoveryMs=1379
+22526,lt_100,reconnected,chat-1,recoveryMs=1412
+22640,lt_040,reconnected,chat-3,recoveryMs=1517
+42807,lt_057,reconnected,chat-1,recoveryMs=21687
+42956,lt_069,reconnected,chat-1,recoveryMs=21837
+43027,lt_015,reconnected,chat-3,recoveryMs=21901
+43192,lt_003,reconnected,chat-3,recoveryMs=22066
+43205,lt_087,reconnected,chat-1,recoveryMs=22088
+43404,lt_094,reconnected,chat-1,recoveryMs=22288
+43782,lt_022,reconnected,chat-3,recoveryMs=22657
+43821,lt_051,reconnected,chat-3,recoveryMs=22699
+43911,lt_016,reconnected,chat-1,recoveryMs=22786
+44165,lt_058,reconnected,chat-1,recoveryMs=23046
+44424,lt_034,reconnected,chat-2,recoveryMs=23301
+44611,lt_045,reconnected,chat-2,recoveryMs=23489
+44622,lt_052,reconnected,chat-2,recoveryMs=23501
+44636,lt_082,reconnected,chat-2,recoveryMs=23518

@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { uniqueUsername, registerAndLogin, openConversation } from './helpers.js';
+import { uniqueUsername, registerAndLogin, openConversation, newUserContext } from './helpers.js';
 
 // §12.3: "o mesmo fluxo é repetido para um grupo de 3 usuários."
 // Também roda nos dois projetos (desktop e celular).
 test('grupo: A cria com B e C, envia, os dois veem chegar sem recarregar a página', async ({ browser }, testInfo) => {
   const [contextA, contextB, contextC] = await Promise.all([
-    browser.newContext(testInfo.project.use),
-    browser.newContext(testInfo.project.use),
-    browser.newContext(testInfo.project.use),
+    newUserContext(browser, testInfo),
+    newUserContext(browser, testInfo),
+    newUserContext(browser, testInfo),
   ]);
 
   const userA = uniqueUsername('e2e_grp_a');

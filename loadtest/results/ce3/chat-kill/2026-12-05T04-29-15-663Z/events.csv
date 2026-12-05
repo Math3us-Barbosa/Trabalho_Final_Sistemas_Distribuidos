@@ -1,0 +1,5 @@
+elapsedMs,event,detail
+359,regime:start,
+20360,failure:injected,docker stop chat-2 (usuários afetados: 34)
+50396,failure:restored,docker start chat-2 (healthy=true)
+94126,regime:end,

@@ -123,6 +123,4 @@ Deve apresentar uma interface de chat clara, mostrando:
 
 ## 5. Observações do grupo (não fazem parte do enunciado)
 
-- **Formação do grupo:** **3 integrantes**. A realização em trio está confirmada pela professora.
-- **Interpretação de "réplicas atualizadas da aplicação" (§2.4):** *pendência a confirmar com a professora.* A arquitetura adota a leitura mais exigente: réplicas dos serviços de aplicação **e** replicação dos dados de mensagens (ver `architecture.md`, AD-11).
 - **Diferenças em relação à versão anterior deste arquivo** (herdada de outro semestre): o teste de carga passou de 10 para **100 usuários e 20 grupos**; o relatório passou de 5 para **10 páginas**; foram incluídos o requisito de **Replicação e Balanceamento**, a exigência de **criação de grupos** com os dados a persistir e as **definições** de alta disponibilidade, tempo real e escalabilidade.

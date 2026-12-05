@@ -411,6 +411,21 @@ implementação" do relatório final (§1 do enunciado).
   ficaria "ocupado" artificialmente pela própria instrumentação). Um
   processo à parte evita esse autoengano.
 
+### 7.12 — Modo demonstração do E2E (`E2E_SLOWMO`, `E2E_VIDEO`)
+- **Decisão:** duas variáveis opcionais, desligadas por padrão:
+  `E2E_SLOWMO=<ms>` vira `launchOptions.slowMo` no
+  `playwright.config.js` (o timeout do teste cresce junto), e
+  `E2E_VIDEO=1` grava um `.webm` por usuário. A gravação fica no helper
+  `newUserContext` (`e2e/tests/helpers.js`, `recordVideo`) e não na
+  opção `video` do config.
+- **Detalha:** §12.3 (o E2E não muda de comportamento: sem as variáveis,
+  roda igual a antes).
+- **Motivo:** gravar e mostrar o teste na apresentação. A opção `video`
+  do Playwright só grava o contexto padrão do runner, e os specs criam
+  um contexto por usuário à mão (`browser.newContext`). Com ela, a
+  execução não gerou nenhum vídeo, o que foi verificado na prática. Por
+  isso a gravação é pedida em cada contexto criado.
+
 ### 7.13 — Sessão restaurada no F5 pelo payload do JWT, sem esperar o auth
 - **Decisão:** ao carregar a página com um token no `localStorage`, o
   frontend lê `sub`/`username`/`exp` do payload do JWT

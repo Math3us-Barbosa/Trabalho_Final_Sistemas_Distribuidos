@@ -1,5 +1,20 @@
 const PASSWORD = 'senha-forte-123';
 
+/**
+ * Um contexto de navegador por usuário, com as opções do projeto
+ * (desktop/mobile). Com E2E_VIDEO=1 (modo demonstração, ver
+ * playwright.config.js), grava um .webm por usuário na pasta de saída
+ * do teste: a opção `video` do config só cobre o contexto padrão do
+ * Playwright, não contextos criados à mão como estes.
+ */
+export function newUserContext(browser, testInfo) {
+  const options = { ...testInfo.project.use };
+  if (process.env.E2E_VIDEO === '1') {
+    options.recordVideo = { dir: testInfo.outputPath('videos'), size: options.viewport ?? undefined };
+  }
+  return browser.newContext(options);
+}
+
 /** Username único por execução — evita colisão de "409 já existe" entre runs. */
 export function uniqueUsername(prefix) {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
