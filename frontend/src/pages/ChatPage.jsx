@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useChat } from '../context/ChatContext.jsx';
 import { ConversationList } from '../components/ConversationList.jsx';
@@ -7,6 +7,7 @@ import { MessageComposer } from '../components/MessageComposer.jsx';
 import { NewPrivateConversationModal } from '../components/NewPrivateConversationModal.jsx';
 import { NewGroupConversationModal } from '../components/NewGroupConversationModal.jsx';
 import { ConnectionStatus } from '../components/ConnectionStatus.jsx';
+import { GroupMembersMenu } from '../components/GroupMembersMenu.jsx';
 import { conversationDisplayName } from '../utils/conversation.js';
 
 /**
@@ -35,6 +36,27 @@ export function ChatPage() {
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'conversation'
 
   const selected = conversations.find((c) => c.id === selectedConversationId) ?? null;
+
+  // Conversa aberta guardada na sessão da aba (sessionStorage), por
+  // usuário: um F5 reabre a mesma conversa em vez de voltar à lista.
+  const openConversationKey = user ? `chat.openConversation:${user.id}` : null;
+  const restoredRef = useRef(false);
+
+  useEffect(() => {
+    if (restoredRef.current || !openConversationKey || conversations.length === 0) return;
+    restoredRef.current = true;
+    const savedId = sessionStorage.getItem(openConversationKey);
+    if (savedId && !selectedConversationId && conversations.some((c) => c.id === savedId)) {
+      selectConversation(savedId);
+      setMobileView('conversation');
+    }
+  }, [openConversationKey, conversations, selectedConversationId, selectConversation]);
+
+  useEffect(() => {
+    if (openConversationKey && selectedConversationId) {
+      sessionStorage.setItem(openConversationKey, selectedConversationId);
+    }
+  }, [openConversationKey, selectedConversationId]);
 
   function handleSelect(conversation) {
     selectConversation(conversation.id);
@@ -85,6 +107,7 @@ export function ChatPage() {
                 ← Voltar
               </button>
               <span className="pane__title">{conversationDisplayName(selected, user?.id)}</span>
+              {selected.type === 'group' && <GroupMembersMenu conversation={selected} currentUserId={user?.id} />}
             </header>
 
             <div className="message-area">

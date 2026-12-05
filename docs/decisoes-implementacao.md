@@ -411,6 +411,43 @@ implementação" do relatório final (§1 do enunciado).
   ficaria "ocupado" artificialmente pela própria instrumentação). Um
   processo à parte evita esse autoengano.
 
+### 7.13 — Sessão restaurada no F5 pelo payload do JWT, sem esperar o auth
+- **Decisão:** ao carregar a página com um token no `localStorage`, o
+  frontend lê `sub`/`username`/`exp` do payload do JWT
+  (`AuthContext.jsx`, `userFromToken`) e entra direto como autenticado;
+  o `GET /api/auth/me` roda em segundo plano e só derruba a sessão em
+  `401` (token inválido, adulterado ou expirado) ou `404` (usuário não
+  existe). Falha de rede, timeout ou `5xx` não deslogam. Token já
+  expirado ou malformado volta ao login sem nenhuma chamada.
+- **Detalha:** AD-04/§6.1 (JWT em `localStorage`, sem revogação) e §10.1
+  ("auth fora do ar: quem já está logado segue conversando").
+- **Motivo:** antes, qualquer erro no `/me` apagava o token — um F5 com
+  uma réplica do auth caindo, ou com o auth inteiro fora, deslogava o
+  usuário mesmo com o chat funcionando. Com as duas réplicas paradas, o
+  primeiro `/me` leva ~6,5 s para falhar (`proxy_connect_timeout 3s` nas
+  duas), por isso a tela não espera por ele. Ler o payload sem verificar
+  a assinatura não é furo de segurança: o servidor continua verificando
+  o token em toda requisição REST e no handshake do Socket.IO, e o `/me`
+  em segundo plano desloga um token adulterado assim que o auth responde.
+  Verificado no navegador: F5 com `auth-1` e `auth-2` parados segue
+  logado e envia mensagem; token com assinatura adulterada volta ao login.
+  A conversa aberta é guardada em `sessionStorage` (por usuário e por
+  aba) e reaberta após o F5.
+
+### 7.14 — Membros do grupo e data/hora nas mensagens, só com dados que já vêm do backend
+- **Decisão:** o cabeçalho de um grupo tem um dropdown
+  (`GroupMembersMenu.jsx`) com os membros, marcando "você" e "criador";
+  toda mensagem mostra data e hora (`dd/mm/aaaa hh:mm`, com data e hora
+  completas no `title`).
+- **Detalha:** §5.2/§7.1 — usa `members` e `createdBy` da conversa e
+  `createdAt` da mensagem, que já vinham em toda resposta. Nenhuma rota,
+  payload ou evento novo; o contrato não muda.
+- **Motivo:** RF-04 pede "data/hora" das mensagens e "participantes" do
+  grupo, e a UI só mostrava a hora e não mostrava os membros. A lista de
+  membros só existe no DOM com o menu aberto: fechada, nenhum username
+  aparece duas vezes na tela (o E2E de grupo busca o nome do remetente
+  com `getByText` estrito).
+
 ## 8. `loadtest/src/ce3.js` (CE-3 — Resiliência)
 
 ### 8.1 — Reusa o seed do CE-1; conexões com `reconnection: true`

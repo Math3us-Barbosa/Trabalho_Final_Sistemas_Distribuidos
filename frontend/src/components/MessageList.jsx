@@ -1,7 +1,15 @@
 import { useAuth } from '../context/AuthContext.jsx';
 
-function formatTime(isoString) {
-  return new Date(isoString).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+// Data e hora em toda mensagem ("04/12/2026 01:03"); o title traz os segundos.
+function formatDateTime(isoString) {
+  const date = new Date(isoString);
+  const day = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const time = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return `${day} ${time}`;
+}
+
+function formatFullDateTime(isoString) {
+  return new Date(isoString).toLocaleString('pt-BR', { dateStyle: 'full', timeStyle: 'medium' });
 }
 
 /**
@@ -41,7 +49,9 @@ export function MessageList({ messages, isGroup, onRetry }) {
                   </button>
                 )}
                 {!message.pending && !message.failed && (
-                  <span className="message__time">{formatTime(message.createdAt)}</span>
+                  <time className="message__time" dateTime={message.createdAt} title={formatFullDateTime(message.createdAt)}>
+                    {formatDateTime(message.createdAt)}
+                  </time>
                 )}
               </div>
             </div>
